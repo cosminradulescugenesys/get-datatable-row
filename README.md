@@ -59,6 +59,12 @@ Without the header mapping the credential fields are **not** passed to the funct
 
 Runtime `nodejs24.x`, handler `src/index.handler`, timeout 15 s, no dependencies.
 
+The runtime is **not** defined in this repo: it is a setting of the action's function
+(`PUT /api/v2/integrations/actions/{id}/draft/function`, field `runtime`) and takes effect when
+the draft is published. Valid runtimes can be listed with
+`GET /api/v2/integrations/actions/functions/runtimes`. The code is plain CommonJS using the
+built-in `fetch`, so it needs Node 18 or later; it has been tested on Node 24.
+
 ```bash
 npm run zip     # builds get-datatable-row.zip (src/ + package.json)
 ```
