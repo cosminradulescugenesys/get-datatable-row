@@ -1,0 +1,9 @@
+{
+  "name": "get-datatable-row",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Genesys Cloud Function Data Action: retrieve a data table row by table name and key",
+  "scripts": {
+    "zip": "rm -f get-datatable-row.zip && zip -r get-datatable-row.zip src/ package.json"
+  }
+}
