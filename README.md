@@ -98,13 +98,14 @@ Node 18 or later; it has been tested on Node 24.
 
 2. **Create the integration.** Go to Admin > Integrations > **Integrations**, click
    **+ Integrations**, install **Function Data Actions** and give it a name
-   (for example "Data Table Functions").
+   (for example "Genesys Cloud Functions").
 3. **Add the credential.** Open the integration's **Configuration** tab > **Credentials** >
    **Configure**, choose **Function Credentials** (user defined), add the fields `x-gc-id`,
    `x-gc-secret` and `x-gc-region` with their values, and save it.
 4. **Activate** the integration (toggle the status to Active).
 5. **Create the action.** Open the **Actions** tab > **Add Action** > **Custom Action**, enter a
-   name (for example "Get DataTable Row By Name") and a category, then continue.
+   name (for example "Get DataTable Row Function") and a category (for example
+   "Genesys Cloud Functions"), then continue.
 6. **Define the contract.** Under **Setup > Contract**, add the input fields `dataTableName` and
    `key` (both strings) and the output fields `status` and `row` (both strings).
 7. **Upload the function.** Under **Setup > Function**, upload `get-datatable-row.zip`, then set
