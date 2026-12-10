@@ -33,9 +33,28 @@ The function **always returns normally (HTTP 200)**; failures are reported in `s
 | `status` | string | One of the codes below                                              |
 | `row`    | string | The row as a JSON-encoded string (like the old action); `"{}"` on failure |
 
-Status codes: `SUCCESS`, `DATATABLE_NOT_FOUND`, `ROW_NOT_FOUND`, `INVALID_INPUT`,
-`INVALID_CREDENTIALS_CONTEXT`, `AUTH_FAILED`, `FORBIDDEN`, `RATE_LIMITED`, `API_ERROR`,
-`UNEXPECTED_ERROR`. Detail for failures is written to the function log only.
+### Status codes
+
+| Status                        | When                                                                                   |
+|-------------------------------|----------------------------------------------------------------------------------------|
+| `SUCCESS`                     | The row was found; `row` holds the JSON-encoded row.                                   |
+| `DATATABLE_NOT_FOUND`         | No data table has that name.                                                           |
+| `ROW_NOT_FOUND`               | The table exists but the key doesn't.                                                  |
+| `INVALID_INPUT`               | `dataTableName` or `key` is missing or blank.                                          |
+| `INVALID_CREDENTIALS_CONTEXT` | `x-gc-id`, `x-gc-secret` or `x-gc-region` is missing, or the region isn't recognised.  |
+| `AUTH_FAILED`                 | The token request failed, or the API returned 401 even after a fresh token.            |
+| `FORBIDDEN`                   | The API returned 403: the OAuth client lacks the required permission.                  |
+| `RATE_LIMITED`                | The API returned 429 with no `Retry-After`, or the wait didn't fit the time budget.    |
+| `API_ERROR`                   | Any other non-OK API response.                                                         |
+| `UNEXPECTED_ERROR`            | An unexpected exception, such as a network failure or timeout.                         |
+
+Statuses are bare codes; failure detail is written to the function log only. On any
+status other than `SUCCESS`, `row` is `"{}"`.
+
+`status` is never empty when the function returns. If the function does not return at all
+(Lambda crash, the 15 s timeout, or Genesys-side errors such as the HTTP 400 "Function not
+found" seen for 10-15 minutes after a publish), the action itself fails and its output
+variables are not set, so flows should handle the action's failure path as well as `status`.
 
 ## Credentials
 
