@@ -78,24 +78,45 @@ Without the header mapping the credential fields are **not** passed to the funct
 
 Runtime `nodejs24.x`, handler `src/index.handler`, timeout 15 s, no dependencies.
 
-The runtime is **not** defined in this repo: it is a setting of the action's function
-(`PUT /api/v2/integrations/actions/{id}/draft/function`, field `runtime`) and takes effect when
-the draft is published. Valid runtimes can be listed with
-`GET /api/v2/integrations/actions/functions/runtimes`. The code is plain CommonJS using the
-built-in `fetch`, so it needs Node 18 or later; it has been tested on Node 24.
+The runtime is **not** defined in this repo: it is a setting of the action's function (the
+**Runtime** field on the action's Setup > Function tab in the Genesys UI) and takes effect when
+the action is published. The code is plain CommonJS using the built-in `fetch`, so it needs
+Node 18 or later; it has been tested on Node 24.
 
-```bash
-npm run zip     # builds get-datatable-row.zip (src/ + package.json)
-```
+### Deploying through the Genesys Cloud UI
 
-Using the Platform API (`/api/v2/integrations/actions/...`): create the draft action
-(`POST /drafts`, request template `${input.rawRequest}`, success template `${rawResult}`),
-set `PUT /{id}/draft/function` (runtime/handler), `POST /{id}/draft/function/upload` and PUT
-the zip to the presigned URL, then `POST /{id}/draft/publish`.
+1. Build the package:
+
+   ```bash
+   npm run zip     # builds get-datatable-row.zip (src/ + package.json)
+   ```
+
+2. **Create the integration.** Go to Admin > Integrations > **Integrations**, click
+   **+ Integrations**, install **Function Data Actions** and give it a name
+   (for example "Data Table Functions").
+3. **Add the credential.** Open the integration's **Configuration** tab > **Credentials** >
+   **Configure**, choose **Function Credentials** (user defined), add the fields `x-gc-id`,
+   `x-gc-secret` and `x-gc-region` with their values, and save it.
+4. **Activate** the integration (toggle the status to Active).
+5. **Create the action.** Open the **Actions** tab > **Add Action** > **Custom Action**, enter a
+   name (for example "Get DataTable Row By Name") and a category, then continue.
+6. **Define the contract.** Under **Setup > Contract**, add the input fields `dataTableName` and
+   `key` (both strings) and the output fields `status` and `row` (both strings).
+7. **Upload the function.** Under **Setup > Function**, upload `get-datatable-row.zip`, then set
+   **Runtime** to `nodejs24.x`, **Handler** to `src/index.handler` and **Timeout** to 15 seconds.
+8. **Map the credentials to headers.** In the action's request configuration, add the headers
+   `x-gc-id`, `x-gc-secret` and `x-gc-region` with the values
+   `$credentials.get('x-gc-id')`, `$credentials.get('x-gc-secret')` and
+   `$credentials.get('x-gc-region')`. Without this mapping the function receives no credentials.
+9. **Test.** Under **Test**, enter a data table name and row key and run it. The output should be
+   `status: SUCCESS` with the row in `row`.
+10. **Save & Publish** the action. It can then be used from Architect (Call Data Action).
+
+To deploy a code change, repeat step 1, upload the new zip in step 7, test, and publish again.
 
 Notes:
-- The action contract cannot be changed once published; create a new action instead.
-- After publishing a new version, expect a short window (≈10–15 min) with occasional
+- The action contract (step 6) cannot be changed once published; create a new action instead.
+- After publishing a new version, expect a short window (about 10-15 min) with occasional
   HTTP 400 "Function not found ... :<version>" errors from Genesys; avoid republishing under load.
 
 ## Local testing
