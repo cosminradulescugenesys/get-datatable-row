@@ -19,6 +19,11 @@ otherwise it returns `RATE_LIMITED`).
 
 The function **always returns normally (HTTP 200)**; failures are reported in `status`.
 
+This is deliberate: Genesys Cloud ignores any `statusCode` a function returns. The only way to
+make an action fail is to throw an error, and that surfaces as a generic HTTP 500 with the message
+buried in the error details, so the flow cannot tell "row not found" from a real failure. Returning
+normally with a `status` code keeps every outcome inspectable in Architect.
+
 ### Input
 
 | Field           | Type   | Description                      |
