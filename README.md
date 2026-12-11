@@ -127,7 +127,34 @@ Notes:
 
 ## Local testing
 
+`test-local.js` runs the function handler on your machine against the real Genesys Cloud API,
+without deploying it. It needs Node 18 or later and no dependencies. The OAuth client needs
+read access to Architect data tables.
+
+Run it from the project folder. Credentials are read from environment variables, which stand in
+for the `x-gc-*` headers; don't commit them.
+
+| Variable    | Header        |
+|-------------|---------------|
+| `GC_ID`     | `x-gc-id`     |
+| `GC_SECRET` | `x-gc-secret` |
+| `GC_REGION` | `x-gc-region` |
+
 ```bash
-node test-retry.js                      # stubbed-fetch tests: Retry-After, status codes, token cache
-GC_ID=... GC_SECRET=... GC_REGION=eu-central-1 node test-local.js <dataTableName> <key>
+export GC_ID='<client id>'
+export GC_SECRET='<client secret>'
+export GC_REGION='eu-central-1'
+node test-local.js '<dataTableName>' '<key>'
 ```
+
+It prints what the data action would return, for example:
+
+```json
+{
+  "status": "SUCCESS",
+  "row": "{\"key\":\"<key>\", ...}"
+}
+```
+
+Any other `status` is one of the codes in [Status codes](#status-codes), with the failure detail
+logged to the console.
